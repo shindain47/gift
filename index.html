@@ -115,50 +115,46 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 <script>
 {
 const OPEN_AT=new Date('2026-12-24T12:00:00+09:00').getTime();
+const API='https://script.google.com/macros/s/AKfycbwkaVtOzevmeJXE9F5-Zl-_CtNRNzDe6mqgWG8A3C8coGeYHkV3OZKodWMxE-UqBSWf1A/exec';
 const $=id=>document.getElementById(id);
 const stage=$('stage'),box=$('box'),hint=$('hint'),res=$('res'),sub=$('sub'),no=$('no');
-const mode=(location.hash||'').slice(1).toLowerCase();
-const demo=mode==='demo',draw=mode==='draw';
-let opened=false,timer=null,taps=0,names=[],won=[],step=0;
-const ORDER=[3,2,1];
+const demo=(location.hash||'').slice(1).toLowerCase()==='demo';
+let opened=false,timer=null,taps=0;
 function store(k,v){try{if(v!==undefined)localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}}
-function setIdle(){stage.className='stage '+(Date.now()<OPEN_AT&&!demo&&!draw?'locked':'idle')}
+function myKey(){let k=store('ing10-key');if(!k){k=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(36)).join('').slice(0,24);store('ing10-key',k)}return k}
+function isOpen(){return demo||Date.now()>=OPEN_AT}
+function setIdle(){stage.className='stage '+(isOpen()?'idle':'locked')}
 function fmt(ms){const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return (d?d+'일 ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
-function tick(){const left=OPEN_AT-Date.now();if(left<=0){clearInterval(timer);setIdle();sub.textContent='지금 행사장 화면에서 당첨자를 발표합니다';hint.textContent='';hint.className='hint';return}
- hint.className='hint';hint.innerHTML='12월 24일 낮 12시에 추첨합니다<div class="cd">'+fmt(left)+'</div>'}
+function ready(){clearInterval(timer);sub.textContent='상자를 열어 내 번호를 확인하세요';setIdle();hint.textContent='상자를 세 번 두드려 주세요';hint.className='hint pulse'}
+function tick(){const left=OPEN_AT-Date.now();if(left<=0){ready();return}
+ hint.className='hint';hint.innerHTML='12월 24일 낮 12시에 열립니다<div class="cd">'+fmt(left)+'</div>'}
 function card(html){res.innerHTML=html;res.hidden=false;requestAnimationFrame(()=>res.classList.add('on'))}
-function resetBox(){opened=false;taps=0;res.classList.remove('on');res.hidden=true;setIdle();hint.textContent='상자를 세 번 두드려 주세요';hint.className='hint pulse'}
-function pick(){const pool=names.filter(n=>!won.includes(n));return pool[Math.floor(Math.random()*pool.length)]}
-function reveal(){
- if(draw){const rank=ORDER[step],who=pick();won.push(who);step++;
-  store('ing10-draw-won',JSON.stringify(won));
-  fx.celebrate(rank);
-  setTimeout(()=>card('<div class="rm">'+rank+'등</div><div class="rk">'+who+'</div><p class="rm">축하합니다!</p>'+
-   (step<3?'<button class="again" id="next">'+ORDER[step]+'등 뽑기</button>':'<p class="rm" style="font-size:15px">3등 '+won[0]+' · 2등 '+won[1]+' · 1등 '+won[2]+'</p>')),650);
-  setTimeout(()=>{const n=$('next');if(n)n.onclick=resetBox},1300);return}
- const r=[1,2,3,0,0,0][Math.floor(Math.random()*6)];fx.celebrate(r);
- setTimeout(()=>card('<div class="rk">'+(r?r+'등':'다음 기회에')+'</div><p class="rm">체험용 결과입니다</p><button class="again" id="again">다시 해 보기</button>'),650);
- setTimeout(()=>{const a=$('again');if(a)a.onclick=resetBox},1300)}
+function showNo(n){const t=String(n).padStart(2,'0');
+ card('<p class="rm">내 번호</p><div class="rk">'+t+'번</div><p class="rm">진행자가 뽑는 번호를 확인하세요.<br>이 화면을 꼭 보여 주세요.</p>');
+ hint.textContent='';hint.className='hint'}
+async function getNo(){
+ const saved=store('ing10-no');if(saved&&!demo)return +saved;
+ if(demo)return 1+Math.floor(Math.random()*25);
+ for(let i=0;i<4;i++){try{const r=await fetch(API+'?k='+myKey(),{cache:'no-store'});const j=await r.json();if(j.n){store('ing10-no',j.n);return j.n}}catch(e){}await new Promise(r=>setTimeout(r,1500))}
+ return null}
+async function reveal(){
+ const n=await getNo();
+ if(!n){stage.className='stage idle';opened=false;taps=0;hint.className='hint';hint.innerHTML='연결이 잠깐 끊겼어요.<br>상자를 다시 두드려 주세요';return}
+ stage.className='stage open';fx.celebrate(1);setTimeout(()=>showNo(n),650)}
 function openBox(){
  if(opened)return;
- if(!demo&&!draw){stage.className='stage shake';setTimeout(setIdle,700);return}
- if(draw&&step>=3)return;
+ if(!isOpen()){stage.className='stage shake';setTimeout(setIdle,700);return}
  taps++;
  if(taps<3){stage.className='stage';void stage.offsetWidth;stage.className='stage t'+taps;hint.className='hint';hint.textContent=taps===1?'두 번 더 두드려 주세요!':'한 번만 더!';fx.tap();return}
  opened=true;hint.className='hint';hint.textContent='두근두근…';stage.className='stage charge';
- setTimeout(()=>{stage.className='stage open';reveal()},1300)}
+ setTimeout(reveal,1300)}
 box.addEventListener('click',openBox);
 addEventListener('hashchange',()=>location.reload());
-if(demo){const d=document.createElement('div');d.className='demo';d.textContent='체험용';document.body.appendChild(d);sub.textContent='체험용 화면입니다. 결과는 매번 바뀝니다';setIdle()}
-else if(draw){
- sub.textContent='행사장 추첨 화면';stage.hidden=true;hint.textContent='';
- const saved=store('ing10-draw-names')||'';
- card('<p class="rm">참석자 이름을 한 줄에 한 명씩 넣어 주세요</p><textarea id="nm" style="width:100%;height:220px;margin-top:10px;font:16px/1.6 inherit;padding:8px;border:1px solid #b9b2ad;background:#fffdf8">'+saved+'</textarea><button class="again" id="go">추첨 시작</button>');
- $('go').onclick=()=>{names=$('nm').value.split('\n').map(x=>x.trim()).filter(Boolean);
-  if(names.length<3){alert('이름을 3명 이상 넣어 주세요');return}
-  store('ing10-draw-names',names.join('\n'));won=[];step=0;stage.hidden=false;
-  sub.textContent='참석자 '+names.length+'명 · 3등부터 뽑습니다';resetBox()}}
-else{setIdle();if(Date.now()<OPEN_AT){sub.textContent='송년회 날 함께 열어요';tick();timer=setInterval(tick,1000)}else{sub.textContent='지금 행사장 화면에서 당첨자를 발표합니다';hint.textContent=''}}
+if(demo){const d=document.createElement('div');d.className='demo';d.textContent='체험용';document.body.appendChild(d);ready();sub.textContent='체험용 화면입니다. 번호는 매번 바뀝니다'}
+else{const saved=store('ing10-no');
+ if(saved&&isOpen()){setIdle();stage.className='stage open';sub.textContent='';showNo(saved)}
+ else if(isOpen())ready();
+ else{setIdle();sub.textContent='송년회 날 함께 열어요';tick();timer=setInterval(tick,1000)}}
 var fx=(()=>{const c=$('cf'),x=c.getContext('2d');let W=0,H=0,D=1,P=[],R=[],run=false;
  const RM=!x||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const PAPER=['#6e1f1d','#d8b46a','#f0d89a','#a8322c','#ffffff','#e7c27a','#8e2f2a'];

@@ -108,55 +108,57 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
    </g>
   </svg></button>
  </div>
- <div class="hint pulse" id="hint">상자를 세 번 두드려 주세요</div>
+ <div class="hint" id="hint"></div>
  <div class="res" id="res" hidden></div>
  <div class="ft">2026. 12. 24</div>
 </div>
 <script>
 {
-const MAP={"5537375085259534":[1,3],"884975144816667":[2,0],"7977389772009421":[3,0],"1234405302076205":[4,0],"4254621846980725":[5,0],"1902165671406042":[6,0],"4166992806885846":[7,0],"2805761757921119":[8,0],"8986898531690757":[9,0],"6477063348804302":[10,0],"3681809375245217":[11,0],"4823800990698435":[12,2],"5057249378912961":[13,0],"534896915733671":[14,0],"3728421217261154":[15,0],"2377042689377267":[16,0],"1542256117937937":[17,0],"7085199814456211":[18,0],"478460950250952":[19,0],"3653969509114192":[20,0],"8648821470691914":[21,0],"6002107513411295":[22,0],"7684522159336081":[23,1],"8703286917662211":[24,0],"7670129926140222":[25,0],"2053978266544896":[26,0],"696816071630378":[27,0],"7415419208230727":[28,0],"4976918775876664":[29,0],"5996772902114685":[30,0],"2336786125386505":[31,0],"4402736017050043":[32,0],"5534019499112542":[33,0],"5055576340959029":[34,0],"8827960938547086":[35,0],"4578238642579852":[36,0],"4730705380223553":[37,0],"8980238634776979":[38,0],"6225073324795021":[39,0],"4986456657590119":[40,0],"3880895051814730":[41,0],"6544087623412021":[42,0],"4675360418003379":[43,0],"4052453238095345":[44,0],"4006053499219252":[45,0],"7428894940701296":[46,0],"6572072787982162":[47,0],"1063421375790154":[48,0],"7330066320364556":[49,0],"5577900075192048":[50,0],"7383925953193521":[51,0],"3153911304852782":[52,0],"3973721999969585":[53,0],"3934179001330201":[54,0],"1939753120802597":[55,0],"7375470972724285":[56,0],"4046222187468585":[57,0],"4364694166271730":[58,0],"3047670623848449":[59,0],"1446953302146564":[60,0],"5501749605463764":[61,0],"850973878703350":[62,0],"1134891503798353":[63,0],"8382877155025721":[64,0]};
 const OPEN_AT=new Date('2026-12-24T12:00:00+09:00').getTime();
-const RANK={1:['1등','축하합니다! 1등에 당첨되셨습니다'],2:['2등','축하합니다! 2등에 당첨되셨습니다'],3:['3등','축하합니다! 3등에 당첨되셨습니다'],0:['다음 기회에','아쉽지만 이번엔 당첨되지 않았어요.<br>함께해 주셔서 감사합니다']};
-function cyrb53(s,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0);}
 const $=id=>document.getElementById(id);
 const stage=$('stage'),box=$('box'),hint=$('hint'),res=$('res'),sub=$('sub'),no=$('no');
-const tok=(location.hash||'').slice(1).toLowerCase();
-const demo=tok==='demo';
-const entry=demo?null:MAP[String(cyrb53('ing10-'+tok))];
-let opened=false,timer=null,taps=0;
-const pad=n=>String(n).padStart(3,'0');
-function store(k,v){try{v===undefined?0:localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}}
-function setIdle(){stage.className='stage '+(Date.now()<OPEN_AT&&!demo?'locked':'idle')}
+const mode=(location.hash||'').slice(1).toLowerCase();
+const demo=mode==='demo',draw=mode==='draw';
+let opened=false,timer=null,taps=0,names=[],won=[],step=0;
+const ORDER=[3,2,1];
+function store(k,v){try{if(v!==undefined)localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}}
+function setIdle(){stage.className='stage '+(Date.now()<OPEN_AT&&!demo&&!draw?'locked':'idle')}
 function fmt(ms){const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return (d?d+'일 ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
-function tick(){const left=OPEN_AT-Date.now();if(left<=0){clearInterval(timer);setIdle();hint.textContent='상자를 세 번 두드려 주세요';hint.className='hint pulse';return}
- hint.className='hint';hint.innerHTML='12월 24일 낮 12시에 열립니다<div class="cd">'+fmt(left)+'</div>'}
-function show(r,n,code){const k=RANK[r];
- res.innerHTML='<div class="rk">'+k[0]+'</div><p class="rm">'+k[1]+'</p>'+(n?'<div class="code">응모번호 <b>No. '+pad(n)+'</b>'+(r?' · 확인코드 <b>'+code+'</b>':'')+'</div>':'')+(r?'<p class="rm" style="font-size:15px">선물 받으실 때 이 화면을 보여 주세요</p>':'')+(demo?'<button class="again" id="again">다시 해 보기</button>':'');
- res.hidden=false;requestAnimationFrame(()=>res.classList.add('on'));
- hint.textContent='';
- const a=$('again');if(a)a.onclick=()=>{opened=false;taps=0;res.classList.remove('on');res.hidden=true;setIdle();hint.textContent='상자를 세 번 두드려 주세요';hint.className='hint pulse'}}
-function openBox(instant){
+function tick(){const left=OPEN_AT-Date.now();if(left<=0){clearInterval(timer);setIdle();sub.textContent='지금 행사장 화면에서 당첨자를 발표합니다';hint.textContent='';hint.className='hint';return}
+ hint.className='hint';hint.innerHTML='12월 24일 낮 12시에 추첨합니다<div class="cd">'+fmt(left)+'</div>'}
+function card(html){res.innerHTML=html;res.hidden=false;requestAnimationFrame(()=>res.classList.add('on'))}
+function resetBox(){opened=false;taps=0;res.classList.remove('on');res.hidden=true;setIdle();hint.textContent='상자를 세 번 두드려 주세요';hint.className='hint pulse'}
+function pick(){const pool=names.filter(n=>!won.includes(n));return pool[Math.floor(Math.random()*pool.length)]}
+function reveal(){
+ if(draw){const rank=ORDER[step],who=pick();won.push(who);step++;
+  store('ing10-draw-won',JSON.stringify(won));
+  fx.celebrate(rank);
+  setTimeout(()=>card('<div class="rm">'+rank+'등</div><div class="rk">'+who+'</div><p class="rm">축하합니다!</p>'+
+   (step<3?'<button class="again" id="next">'+ORDER[step]+'등 뽑기</button>':'<p class="rm" style="font-size:15px">3등 '+won[0]+' · 2등 '+won[1]+' · 1등 '+won[2]+'</p>')),650);
+  setTimeout(()=>{const n=$('next');if(n)n.onclick=resetBox},1300);return}
+ const r=[1,2,3,0,0,0][Math.floor(Math.random()*6)];fx.celebrate(r);
+ setTimeout(()=>card('<div class="rk">'+(r?r+'등':'다음 기회에')+'</div><p class="rm">체험용 결과입니다</p><button class="again" id="again">다시 해 보기</button>'),650);
+ setTimeout(()=>{const a=$('again');if(a)a.onclick=resetBox},1300)}
+function openBox(){
  if(opened)return;
- if(!demo&&!entry){return}
- if(!demo&&Date.now()<OPEN_AT){stage.className='stage shake';setTimeout(setIdle,700);return}
- const r=demo?[1,2,3,0,0,0][Math.floor(Math.random()*6)]:entry[1];
- const n=demo?0:entry[0];
- const code=tok.slice(-4).toUpperCase();
- if(instant){opened=true;stage.className='stage open';show(r,n,code);return}
+ if(!demo&&!draw){stage.className='stage shake';setTimeout(setIdle,700);return}
+ if(draw&&step>=3)return;
  taps++;
  if(taps<3){stage.className='stage';void stage.offsetWidth;stage.className='stage t'+taps;hint.className='hint';hint.textContent=taps===1?'두 번 더 두드려 주세요!':'한 번만 더!';fx.tap();return}
- opened=true;
- hint.className='hint';hint.textContent='두근두근…';stage.className='stage charge';
- if(!demo)store('ing10-opened-'+tok,'1');
- setTimeout(()=>{stage.className='stage open';fx.celebrate(r);setTimeout(()=>show(r,n,code),650)},1300);
-}
-box.addEventListener('click',()=>openBox(false));
+ opened=true;hint.className='hint';hint.textContent='두근두근…';stage.className='stage charge';
+ setTimeout(()=>{stage.className='stage open';reveal()},1300)}
+box.addEventListener('click',openBox);
 addEventListener('hashchange',()=>location.reload());
 if(demo){const d=document.createElement('div');d.className='demo';d.textContent='체험용';document.body.appendChild(d);sub.textContent='체험용 화면입니다. 결과는 매번 바뀝니다';setIdle()}
-else if(!entry){sub.innerHTML='응모번호가 확인되지 않아요.<br>큐알코드를 한 번 더 찍어 주세요';hint.textContent='';hint.className='hint';stage.className='stage locked';box.disabled=true}
-else{no.hidden=false;no.textContent='응모번호 No. '+pad(entry[0]);setIdle();
- if(store('ing10-opened-'+tok)==='1'&&Date.now()>=OPEN_AT){sub.textContent='이미 열어 본 선물상자입니다';openBox(true)}
- else if(Date.now()<OPEN_AT){sub.textContent='송년회 날 함께 열어요';tick();timer=setInterval(tick,1000)}}
+else if(draw){
+ sub.textContent='행사장 추첨 화면';stage.hidden=true;hint.textContent='';
+ const saved=store('ing10-draw-names')||'';
+ card('<p class="rm">참석자 이름을 한 줄에 한 명씩 넣어 주세요</p><textarea id="nm" style="width:100%;height:220px;margin-top:10px;font:16px/1.6 inherit;padding:8px;border:1px solid #b9b2ad;background:#fffdf8">'+saved+'</textarea><button class="again" id="go">추첨 시작</button>');
+ $('go').onclick=()=>{names=$('nm').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(names.length<3){alert('이름을 3명 이상 넣어 주세요');return}
+  store('ing10-draw-names',names.join('\n'));won=[];step=0;stage.hidden=false;
+  sub.textContent='참석자 '+names.length+'명 · 3등부터 뽑습니다';resetBox()}}
+else{setIdle();if(Date.now()<OPEN_AT){sub.textContent='송년회 날 함께 열어요';tick();timer=setInterval(tick,1000)}else{sub.textContent='지금 행사장 화면에서 당첨자를 발표합니다';hint.textContent=''}}
 var fx=(()=>{const c=$('cf'),x=c.getContext('2d');let W=0,H=0,D=1,P=[],R=[],run=false;
  const RM=!x||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const PAPER=['#6e1f1d','#d8b46a','#f0d89a','#a8322c','#ffffff','#e7c27a','#8e2f2a'];

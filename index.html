@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>송년회 선물 뽑기</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#efe8dd;--b:#6e1f1d;--ink:#4a3230;--gold:#d8b46a;--card:#f8f3ea}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 'Gowun Batang',serif;overflow-x:clip;text-align:center;-webkit-tap-highlight-color:transparent}
+.wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:28px 20px 36px;max-width:520px;margin:0 auto}
+.hd{font-family:'Nanum Myeongjo',serif;font-weight:800;color:var(--b);font-size:18px;letter-spacing:2px;display:flex;gap:10px;align-items:center}
+.hd i{width:1.5px;height:16px;background:var(--b)}
+.ttl{font-family:'Nanum Myeongjo',serif;font-weight:800;color:var(--b);font-size:40px;line-height:1.1;margin:22px 0 6px;letter-spacing:2px}
+.sub{font-size:16px;margin:0}
+.no{display:inline-block;margin-top:14px;border:1.5px solid var(--b);color:var(--b);font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:18px;padding:4px 16px;letter-spacing:2px}
+.stage{position:relative;width:min(78vw,330px);aspect-ratio:320/276;margin:34px 0 18px}
+[hidden]{display:none!important}
+button.box{all:unset;cursor:pointer;position:absolute;inset:0;display:block;border-radius:20px}
+button.box:focus-visible{outline:3px solid var(--b);outline-offset:6px}
+.box svg{width:100%;height:100%;overflow:visible}
+.whole{transform-origin:50% 100%}
+.idle .whole{animation:wig 3.4s ease-in-out infinite}
+@keyframes wig{0%,64%,100%{transform:none}68%{transform:translateY(-8px) rotate(-4deg)}74%{transform:translateY(0) rotate(4deg)}80%{transform:rotate(-3deg)}86%{transform:rotate(2deg)}92%{transform:none}}
+.t1 .whole,.t2 .whole{animation:knock .4s ease-out}
+@keyframes knock{0%{transform:none}25%{transform:scale(1.1,.88)}55%{transform:scale(.94,1.08) translateY(-14px)}80%{transform:scale(1.02,.98)}100%{transform:none}}
+.seam{opacity:0;transition:opacity .35s}
+.t1 .seam{opacity:.4}.t2 .seam{opacity:.8}.charge .seam{opacity:1}
+.charge .whole{animation:charge 1.3s linear forwards}
+@keyframes charge{0%{transform:none}10%{transform:rotate(-2deg) scale(1.01)}20%{transform:rotate(2deg) scale(1.02)}30%{transform:rotate(-3deg) scale(1.04)}40%{transform:rotate(3deg) scale(1.05)}50%{transform:rotate(-4deg) scale(1.07)}60%{transform:rotate(4deg) scale(1.08)}70%{transform:rotate(-5deg) scale(1.1)}80%{transform:rotate(5deg) scale(1.11)}90%{transform:rotate(-5deg) scale(1.13)}100%{transform:scale(1.15)}}
+.open .whole{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(1.15)}40%{transform:scale(.92,1.06)}100%{transform:none}}
+.spk{opacity:0;transform-box:fill-box;transform-origin:center}
+.idle .spk,.t1 .spk,.t2 .spk{animation:tw 2.4s ease-in-out infinite}
+.spk:nth-child(2){animation-delay:.6s!important}.spk:nth-child(3){animation-delay:1.2s!important}.spk:nth-child(4){animation-delay:1.8s!important}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-14px) rotate(-3deg)}40%{transform:translateY(0) rotate(2deg)}55%{transform:translateY(-6px) rotate(-1deg)}70%{transform:translateY(0)}}
+.locked .whole{animation:hop 3.2s ease-in-out infinite}
+.shake .whole{animation:shake .7s linear}
+@keyframes shake{0%,100%{transform:rotate(0)}15%{transform:rotate(-7deg)}30%{transform:rotate(7deg)}45%{transform:rotate(-6deg)}60%{transform:rotate(5deg)}75%{transform:rotate(-3deg)}}
+.lid{transition:transform .9s cubic-bezier(.2,.9,.3,1.2),opacity .9s;transform-origin:160px 120px}
+.open .lid{transform:translate(70px,-210px) rotate(28deg);opacity:0}
+.glow{opacity:0;transform-origin:160px 190px;transform:scale(.3);transition:opacity .6s .15s,transform 1s .15s}
+.open .glow{opacity:1;transform:scale(1)}
+.rays{animation:spin 14s linear infinite;transform-origin:160px 190px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.shadow{transform-origin:160px 318px}
+.hint{font-size:16px;color:var(--b);font-weight:700;letter-spacing:1px;min-height:26px}
+.hint.pulse{animation:pl 1.4s ease-in-out infinite}
+@keyframes pl{50%{opacity:.45}}
+.res{width:100%;background:var(--card);border:1px solid rgba(110,31,29,.35);padding:22px 18px 20px;margin-top:6px;position:relative;opacity:0;transform:translateY(24px);transition:.6s .5s;box-shadow:0 10px 24px rgba(80,20,20,.12)}
+.res.on{opacity:1;transform:none}
+.res:before{content:'';position:absolute;inset:6px;border:.8px solid rgba(110,31,29,.3);pointer-events:none}
+.rk{font-family:'Nanum Myeongjo',serif;font-weight:800;color:var(--b);font-size:46px;line-height:1.1}
+.rm{font-size:17px;margin:8px 0 0}
+.code{margin-top:12px;font-size:14px;color:#7a5a50}
+.code b{font-family:'Nanum Myeongjo',serif;color:var(--b);letter-spacing:2px;font-size:16px}
+.cd{font-family:'Nanum Myeongjo',serif;font-weight:800;color:var(--b);font-size:26px;letter-spacing:1px;margin:4px 0 0}
+.ft{margin-top:auto;padding-top:26px;font-size:13px;color:#8a6f66;letter-spacing:1px}
+.demo{position:fixed;top:10px;right:10px;background:var(--b);color:#f3ece1;font-size:13px;padding:3px 10px}
+.again{all:unset;cursor:pointer;margin-top:14px;display:inline-block;border:1.5px solid var(--b);color:var(--b);padding:9px 22px;font-weight:700;min-height:24px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.idle .whole,.locked .whole,.rays,.hint.pulse{animation:none}}
+</style></head><body>
+<canvas id="cf"></canvas>
+<div class="wrap">
+ <div class="hd">(주)아이엔지유통<i></i>창립 10주년</div>
+ <div class="ttl">송년회<br>선물 뽑기</div>
+ <p class="sub" id="sub">선물상자를 두드려 열어 보세요</p>
+ <div class="no" id="no" hidden></div>
+ <div class="stage" id="stage">
+  <button class="box" id="box" aria-label="선물상자 열기">
+  <svg viewBox="0 60 320 276" aria-hidden="true">
+   <defs>
+    <linearGradient id="bf" x1="0" x2="1"><stop offset="0" stop-color="#5a1715"/><stop offset=".55" stop-color="#7d2723"/><stop offset="1" stop-color="#5e1816"/></linearGradient>
+    <linearGradient id="lf" x1="0" x2="1"><stop offset="0" stop-color="#6a1d1b"/><stop offset=".5" stop-color="#8e2f2a"/><stop offset="1" stop-color="#6a1d1b"/></linearGradient>
+    <linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#b88f45"/><stop offset=".5" stop-color="#f0d89a"/><stop offset="1" stop-color="#b88f45"/></linearGradient>
+    <radialGradient id="gl"><stop offset="0" stop-color="#fff6d8"/><stop offset=".45" stop-color="#f3d58b" stop-opacity=".7"/><stop offset="1" stop-color="#f3d58b" stop-opacity="0"/></radialGradient>
+   </defs>
+   <ellipse class="shadow" cx="160" cy="320" rx="118" ry="13" fill="#5a1715" opacity=".18"/>
+   <g class="glow"><g class="rays" fill="#f3d58b" opacity=".45"><path d="M160 190 L140 -40 L180 -40Z"/><path d="M160 190 L140 -40 L180 -40Z" transform="rotate(45 160 190)"/><path d="M160 190 L140 -40 L180 -40Z" transform="rotate(90 160 190)"/><path d="M160 190 L140 -40 L180 -40Z" transform="rotate(135 160 190)"/><path d="M160 190 L140 -40 L180 -40Z" transform="rotate(180 160 190)"/><path d="M160 190 L140 -40 L180 -40Z" transform="rotate(225 160 190)"/><path d="M160 190 L140 -40 L180 -40Z" transform="rotate(270 160 190)"/><path d="M160 190 L140 -40 L180 -40Z" transform="rotate(315 160 190)"/></g><circle cx="160" cy="170" r="150" fill="url(#gl)"/></g>
+   <g fill="#d8b46a"><path class="spk" d="M40 108 L44 118 L54 122 L44 126 L40 136 L36 126 L26 122 L36 118Z"/><path class="spk" d="M286 84 L290 94 L300 98 L290 102 L286 112 L282 102 L272 98 L282 94Z"/><path class="spk" d="M28 238 L31 246 L39 249 L31 252 L28 260 L25 252 L17 249 L25 246Z"/><path class="spk" d="M294 222 L297 230 L305 233 L297 236 L294 244 L291 236 L283 233 L291 230Z"/></g>
+   <g class="whole">
+    <rect x="58" y="150" width="204" height="166" rx="6" fill="url(#bf)"/>
+    <rect x="58" y="150" width="204" height="14" fill="#000" opacity=".18"/>
+    <rect x="146" y="150" width="28" height="166" fill="url(#rb)"/>
+    <g class="lid">
+     <rect x="44" y="112" width="232" height="48" rx="6" fill="url(#lf)"/>
+     <rect x="44" y="148" width="232" height="12" rx="4" fill="#000" opacity=".15"/>
+     <rect x="144" y="112" width="32" height="48" fill="url(#rb)"/>
+     <path d="M160 114 C 120 70, 70 70, 86 100 C 96 118, 140 118, 160 114Z" fill="url(#rb)"/>
+     <path d="M160 114 C 200 70, 250 70, 234 100 C 224 118, 180 118, 160 114Z" fill="url(#rb)"/>
+     <path d="M160 114 C 125 85, 95 88, 100 101" stroke="#9c7633" stroke-width="2" fill="none" opacity=".6"/>
+     <path d="M160 114 C 195 85, 225 88, 220 101" stroke="#9c7633" stroke-width="2" fill="none" opacity=".6"/>
+     <path d="M156 116 L132 160 L146 156 L150 170Z" fill="#c9a35a"/><path d="M164 116 L188 160 L174 156 L170 170Z" fill="#c9a35a"/>
+     <circle cx="160" cy="114" r="12" fill="#e6c77f"/>
+    </g>
+    <ellipse class="seam" cx="160" cy="160" rx="130" ry="18" fill="url(#gl)"/>
+    <rect class="seam" x="58" y="157" width="204" height="6" rx="3" fill="#fff4c9"/>
+   </g>
+  </svg></button>
+ </div>
+ <div class="hint pulse" id="hint">상자를 세 번 두드려 주세요</div>
+ <div class="res" id="res" hidden></div>
+ <div class="ft">2026. 12. 24</div>
+</div>
+<script>
+{
+const MAP={"5537375085259534":[1,3],"884975144816667":[2,0],"7977389772009421":[3,0],"1234405302076205":[4,2],"4254621846980725":[5,0],"1902165671406042":[6,0],"4166992806885846":[7,3],"2805761757921119":[8,0],"8986898531690757":[9,0],"6477063348804302":[10,0],"3681809375245217":[11,0],"4823800990698435":[12,2],"5057249378912961":[13,3],"534896915733671":[14,0],"3728421217261154":[15,0],"2377042689377267":[16,0],"1542256117937937":[17,0],"7085199814456211":[18,0],"478460950250952":[19,0],"3653969509114192":[20,0],"8648821470691914":[21,0],"6002107513411295":[22,3],"7684522159336081":[23,0],"8703286917662211":[24,0],"7670129926140222":[25,0],"2053978266544896":[26,0],"696816071630378":[27,1],"7415419208230727":[28,0],"4976918775876664":[29,0],"5996772902114685":[30,0],"2336786125386505":[31,0],"4402736017050043":[32,0],"5534019499112542":[33,0],"5055576340959029":[34,0],"8827960938547086":[35,3],"4578238642579852":[36,0],"4730705380223553":[37,0],"8980238634776979":[38,0],"6225073324795021":[39,0],"4986456657590119":[40,0],"3880895051814730":[41,0],"6544087623412021":[42,3],"4675360418003379":[43,3],"4052453238095345":[44,0],"4006053499219252":[45,0],"7428894940701296":[46,0],"6572072787982162":[47,0],"1063421375790154":[48,0],"7330066320364556":[49,0],"5577900075192048":[50,0],"7383925953193521":[51,0],"3153911304852782":[52,0],"3973721999969585":[53,0],"3934179001330201":[54,3],"1939753120802597":[55,0],"7375470972724285":[56,3],"4046222187468585":[57,2],"4364694166271730":[58,0],"3047670623848449":[59,0],"1446953302146564":[60,0],"5501749605463764":[61,3],"850973878703350":[62,0],"1134891503798353":[63,0],"8382877155025721":[64,0]};
+const OPEN_AT=new Date('2026-12-24T12:00:00+09:00').getTime();
+const RANK={1:['1등','축하합니다! 1등에 당첨되셨습니다'],2:['2등','축하합니다! 2등에 당첨되셨습니다'],3:['3등','축하합니다! 3등에 당첨되셨습니다'],0:['다음 기회에','아쉽지만 이번엔 당첨되지 않았어요.<br>함께해 주셔서 감사합니다']};
+function cyrb53(s,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0);}
+const $=id=>document.getElementById(id);
+const stage=$('stage'),box=$('box'),hint=$('hint'),res=$('res'),sub=$('sub'),no=$('no');
+const tok=(location.hash||'').slice(1).toLowerCase();
+const demo=tok==='demo';
+const entry=demo?null:MAP[String(cyrb53('ing10-'+tok))];
+let opened=false,timer=null,taps=0;
+const pad=n=>String(n).padStart(3,'0');
+function store(k,v){try{v===undefined?0:localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}}
+function setIdle(){stage.className='stage '+(Date.now()<OPEN_AT&&!demo?'locked':'idle')}
+function fmt(ms){const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return (d?d+'일 ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
+function tick(){const left=OPEN_AT-Date.now();if(left<=0){clearInterval(timer);setIdle();hint.textContent='상자를 세 번 두드려 주세요';hint.className='hint pulse';return}
+ hint.className='hint';hint.innerHTML='12월 24일 낮 12시에 열립니다<div class="cd">'+fmt(left)+'</div>'}
+function show(r,n,code){const k=RANK[r];
+ res.innerHTML='<div class="rk">'+k[0]+'</div><p class="rm">'+k[1]+'</p>'+(n?'<div class="code">응모번호 <b>No. '+pad(n)+'</b>'+(r?' · 확인코드 <b>'+code+'</b>':'')+'</div>':'')+(r?'<p class="rm" style="font-size:15px">선물 받으실 때 이 화면을 보여 주세요</p>':'')+(demo?'<button class="again" id="again">다시 해 보기</button>':'');
+ res.hidden=false;requestAnimationFrame(()=>res.classList.add('on'));
+ hint.textContent='';
+ const a=$('again');if(a)a.onclick=()=>{opened=false;taps=0;res.classList.remove('on');res.hidden=true;setIdle();hint.textContent='상자를 세 번 두드려 주세요';hint.className='hint pulse'}}
+function openBox(instant){
+ if(opened)return;
+ if(!demo&&!entry){return}
+ if(!demo&&Date.now()<OPEN_AT){stage.className='stage shake';setTimeout(setIdle,700);return}
+ const r=demo?[1,2,3,0,0,0][Math.floor(Math.random()*6)]:entry[1];
+ const n=demo?0:entry[0];
+ const code=tok.slice(-4).toUpperCase();
+ if(instant){opened=true;stage.className='stage open';show(r,n,code);return}
+ taps++;
+ if(taps<3){stage.className='stage';void stage.offsetWidth;stage.className='stage t'+taps;hint.className='hint';hint.textContent=taps===1?'두 번 더 두드려 주세요!':'한 번만 더!';fx.tap();return}
+ opened=true;
+ hint.className='hint';hint.textContent='두근두근…';stage.className='stage charge';
+ if(!demo)store('ing10-opened-'+tok,'1');
+ setTimeout(()=>{stage.className='stage open';fx.celebrate(r);setTimeout(()=>show(r,n,code),650)},1300);
+}
+box.addEventListener('click',()=>openBox(false));
+addEventListener('hashchange',()=>location.reload());
+if(demo){const d=document.createElement('div');d.className='demo';d.textContent='체험용';document.body.appendChild(d);sub.textContent='체험용 화면입니다. 결과는 매번 바뀝니다';setIdle()}
+else if(!entry){sub.innerHTML='응모번호가 확인되지 않아요.<br>큐알코드를 한 번 더 찍어 주세요';hint.textContent='';hint.className='hint';stage.className='stage locked';box.disabled=true}
+else{no.hidden=false;no.textContent='응모번호 No. '+pad(entry[0]);setIdle();
+ if(store('ing10-opened-'+tok)==='1'&&Date.now()>=OPEN_AT){sub.textContent='이미 열어 본 선물상자입니다';openBox(true)}
+ else if(Date.now()<OPEN_AT){sub.textContent='송년회 날 함께 열어요';tick();timer=setInterval(tick,1000)}}
+var fx=(()=>{const c=$('cf'),x=c.getContext('2d');let W=0,H=0,D=1,P=[],R=[],run=false;
+ const RM=!x||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const PAPER=['#6e1f1d','#d8b46a','#f0d89a','#a8322c','#ffffff','#e7c27a','#8e2f2a'];
+ const FIRE=[['#c0392b','#ff7a59'],['#d4a017','#ffd86b'],['#a8322c','#f7a8b8'],['#b8860b','#fff2c2'],['#8e2f2a','#e85d75']];
+ function size(){D=devicePixelRatio||1;W=c.width=innerWidth*D;H=c.height=innerHeight*D}
+ size();addEventListener('resize',size);
+ const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+ function paper(px,py,vx,vy){P.push({k:0,x:px,y:py,vx,vy,s:rnd(6,11)*D,r:rnd(0,6),vr:rnd(-.25,.25),t:rnd(0,9),w:rnd(.05,.12),c:pick(PAPER),ln:Math.random()<.25})}
+ function spark(px,py,col){const a=rnd(0,6.283),v=rnd(1.5,7)*D;P.push({k:1,x:px,y:py,px,py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:0,m:rnd(55,85),c:Math.random()<.3?col[1]:col[0]})}
+ function burst(px,py){const col=pick(FIRE);for(let i=0;i<80;i++)spark(px,py,col);for(let i=0;i<14;i++)paper(px,py,rnd(-5,5)*D,rnd(-6,1)*D)}
+ function rocket(px,ty){R.push({x:px,y:H+10*D,vy:-Math.sqrt(2*.16*D*(H+10*D-ty))})}
+ function boxXY(){const b=stage.getBoundingClientRect();return[(b.left+b.width/2)*D,(b.top+b.height*.45)*D]}
+ function step(){x.clearRect(0,0,W,H);
+  R=R.filter(r=>{r.vy+=.16*D;r.y+=r.vy;x.fillStyle='#e0a526';x.beginPath();x.arc(r.x,r.y,2.6*D,0,6.283);x.fill();if(Math.random()<.7)P.push({k:1,x:r.x,y:r.y,px:r.x,py:r.y,vx:rnd(-.4,.4)*D,vy:rnd(0,1)*D,l:0,m:22,c:'#f0c060'});if(r.vy>=0){burst(r.x,r.y);return false}return true});
+  P=P.filter(p=>{if(p.k===1){p.px=p.x;p.py=p.y;p.vx*=.955;p.vy=p.vy*.955+.07*D;p.x+=p.vx;p.y+=p.vy;p.l++;const a=1-p.l/p.m;if(a<=0)return false;x.globalAlpha=a;x.strokeStyle=p.c;x.lineWidth=2.4*D;x.lineCap='round';x.beginPath();x.moveTo(p.px,p.py);x.lineTo(p.x+(p.x-p.px)*.5,p.y+(p.y-p.py)*.5);x.stroke();x.globalAlpha=1;return true}
+   p.t+=1;p.vy=Math.min(p.vy+.32*D,3.2*D);p.vx*=.97;p.x+=p.vx+Math.sin(p.t*p.w)*1.4*D;p.y+=p.vy;p.r+=p.vr;
+   const f=Math.max(.25,Math.abs(Math.cos(p.t*p.w*1.7)));x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;if(p.ln)x.fillRect(-1.5*D,-p.s*f,3*D,p.s*2*f);else x.fillRect(-p.s/2,-p.s*.3*f,p.s,p.s*.6*f);x.restore();return p.y<H+40*D});
+  if(R.length||P.length)requestAnimationFrame(step);else{run=false;x.clearRect(0,0,W,H)}}
+ function go(){if(!run){run=true;requestAnimationFrame(step)}}
+ function shower(n,ms){for(let i=0;i<n;i++)setTimeout(()=>{paper(rnd(0,W),rnd(-40,-10)*D,rnd(-1,1)*D,rnd(1,3)*D);go()},rnd(0,ms))}
+ function cannon(side){const sx=side<0?0:W;for(let i=0;i<70;i++)paper(sx,H,(side<0?1:-1)*rnd(3,11)*D,-rnd(14,26)*D)}
+ return{
+  tap(){if(RM)return;const[bx,by]=boxXY();for(let i=0;i<18;i++)spark(bx,by-30*D,FIRE[1]);go()},
+  celebrate(r){if(RM)return;const[bx,by]=boxXY();for(let i=0;i<60;i++)paper(bx,by,rnd(-9,9)*D,-rnd(8,20)*D);for(let i=0;i<40;i++)spark(bx,by,pick(FIRE));
+   const big=r>0,nR=r===1?12:r===2?9:r===3?7:3;
+   if(big){cannon(-1);cannon(1)}
+   for(let i=0;i<nR;i++)setTimeout(()=>{rocket(rnd(.15,.85)*W,rnd(.12,.42)*H);go()},300+i*rnd(220,340));
+   shower(big?160:70,big?3500:2500);go()}
+ }})();
+}
+</script></body></html>

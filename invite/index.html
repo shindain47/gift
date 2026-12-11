@@ -53,10 +53,10 @@ body{font-family:'Noto Serif KR',serif;color:var(--cream);background:var(--navy)
 .gift h3{font-size:19px;font-weight:600;color:var(--gold2);letter-spacing:.1em}
 .gift p{margin-top:14px;font-size:14px;line-height:1.9;color:var(--cream)}
 .prize{list-style:none;margin:24px 0 18px;border-top:1px solid rgba(216,188,122,.3)}
-.prize li{display:flex;align-items:center;gap:16px;padding:14px 4px;border-bottom:1px solid rgba(216,188,122,.3);text-align:left}
-.prize b{flex:none;width:44px;font-size:15px;font-weight:600;color:var(--gold2);letter-spacing:.1em}
-.prize span{font-size:14.5px;color:var(--cream)}
-.prize small{display:block;margin-top:2px;font-size:12px;color:var(--sub)}
+.prize li{display:flex;align-items:center;gap:12px;height:62px;padding:0 4px;border-bottom:1px solid rgba(216,188,122,.3);text-align:left}
+.prize b{flex:none;width:38px;font-size:15px;font-weight:600;color:var(--gold2);letter-spacing:.1em}
+.prize span{font-size:14.5px;color:var(--cream);letter-spacing:-.01em;line-height:1.45}
+.prize small{font-size:12px;color:var(--sub);margin-left:3px;white-space:nowrap}
 .gift .when{margin-top:6px;font-size:12.5px;color:var(--sub)}
 .gift .btn{margin-top:22px}
 /* 끝: 불꽃 */
@@ -87,6 +87,14 @@ body{font-family:'Noto Serif KR',serif;color:var(--cream);background:var(--navy)
 .tap{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;font-size:11px;letter-spacing:.15em;color:var(--gold);background:rgba(13,22,48,.75);border:1px solid rgba(216,188,122,.35);padding:6px 14px;border-radius:20px;opacity:0;transition:opacity .6s;pointer-events:none}
 .tap.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.shine,.giftico,.btn.fill:after,.h-down{animation:none}}
+.order{list-style:none;margin:0 auto;max-width:300px;text-align:left;position:relative}
+.order:before{content:"";position:absolute;left:58px;top:10px;bottom:10px;width:1px;background:rgba(216,188,122,.35)}
+.order li{display:flex;align-items:center;gap:22px;padding:11px 0;opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
+.sec.on .order li{opacity:1;transform:none}
+.order time{flex:none;width:44px;font-size:13px;color:var(--gold2);letter-spacing:.03em;text-align:right;font-variant-numeric:tabular-nums}
+.order span{position:relative;font-size:14.5px;color:var(--cream)}
+.order span:before{content:"";position:absolute;left:-15px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--navy);border:1px solid var(--gold)}
+.order li.hi span{color:var(--gold2);font-weight:600}.order li.hi span:before{background:var(--gold);box-shadow:0 0 8px var(--gold)}
 .fade{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s ease}
 .fade.on{opacity:1;transform:none}
 </style>
@@ -98,7 +106,7 @@ body{font-family:'Noto Serif KR',serif;color:var(--cream);background:var(--navy)
   <p class="h-co in" style="animation-delay:.2s">(주)아이엔지유통 창립 10주년</p>
   <p class="h-yr in shine" style="animation-delay:.45s">2026</p>
   <p class="h-tt in shine" style="animation-delay:.7s">송년회</p>
-  <p class="h-sub in" style="animation-delay:1s">함께해 온 10년에 건배합니다</p>
+  <p class="h-sub in" style="animation-delay:1s">지난 10년, 함께해 주셔서 감사합니다</p>
   <p class="h-down">초대장</p>
 </section>
 
@@ -120,7 +128,16 @@ body{font-family:'Noto Serif KR',serif;color:var(--cream);background:var(--navy)
   <div class="cd" id="cd"><div><b id="cd-d">0</b><span>일</span></div><div><b id="cd-h">00</b><span>시간</span></div><div><b id="cd-m">00</b><span>분</span></div><div><b id="cd-s">00</b><span>초</span></div></div>
 </section>
 
-<section class="sec fade" style="padding-top:0">
+<div class="line"></div>
+
+<section class="sec fade">
+  <p class="lbl">진행 순서</p>
+  <ul class="order"><li style="transition-delay:0.00s"><time>11:40</time><span>도착</span></li><li style="transition-delay:0.08s"><time>12:00</time><span>여는 말</span></li><li style="transition-delay:0.16s"><time>12:05</time><span>대표님 인사말</span></li><li style="transition-delay:0.24s"><time>12:15</time><span>함께 건배</span></li><li style="transition-delay:0.32s"><time>12:20</time><span>식사</span></li><li class="hi" style="transition-delay:0.40s"><time>13:00</time><span>선물 뽑기</span></li><li style="transition-delay:0.48s"><time>13:20</time><span>선물 전달 · 단체 사진</span></li><li style="transition-delay:0.56s"><time>13:30</time><span>맺는 말</span></li></ul>
+</section>
+
+<div class="line"></div>
+
+<section class="sec fade">
   <p class="lbl">오시는 길</p>
   <div class="map"><img src="map.png" alt="안산시청 맞은편 화랑로, 북경 안산시청점 약도"></div>
   <p class="addr">북경 안산시청점<br>안산시 단원구 화랑로 402, 1층</p>
@@ -135,7 +152,7 @@ body{font-family:'Noto Serif KR',serif;color:var(--cream);background:var(--navy)
   <h3>선물 뽑기 이벤트</h3>
   <p>송년회 날 선물상자를 열면<br>나만의 행운 번호가 나옵니다.</p>
   <ul class="prize">
-    <li><b>1등</b><span>도담우 소고기 선물세트<small>20만원 상당</small></span></li>
+    <li><b>1등</b><span>도담우 소고기 선물세트<small>(20만원 상당)</small></span></li>
     <li><b>2등</b><span>상품권 10만원</span></li>
     <li><b>3등</b><span>상품권 5만원</span></li>
   </ul>

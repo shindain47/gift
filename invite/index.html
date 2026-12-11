@@ -194,11 +194,11 @@ body{font-family:'Noto Serif KR',serif;color:var(--cream);background:var(--navy)
   for(var i=0;i<46;i++)stars.push({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.6,p:Math.random()*6.28,s:.6+Math.random()*1.6,v:.02+Math.random()*.05});
   function rnd(a,b){return a+Math.random()*(b-a)}
   function burst(px,py,n,sp){for(var i=0;i<n;i++){var a=Math.random()*6.28,v=rnd(.6,1)*sp;parts.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:rnd(.007,.013),r:rnd(1.6,3.2),h:['#f6e2a8','#d8bc7a','#fff6dc','#ffd98a','#f0c27a'][Math.floor(Math.random()*5)]})}}
-  function boom(px,py,big){burst(px,py,big?90:55,big?4.6:3.4);setTimeout(function(){burst(px,py,big?40:24,big?2.2:1.6)},120)}
+  function boom(px,py,big){burst(px,py,big?45:28,big?3.6:2.8)}
   function star4(px,py,r,al){x.globalAlpha=al;x.beginPath();x.moveTo(px,py-r*3);x.quadraticCurveTo(px,py,px+r*3,py);x.quadraticCurveTo(px,py,px,py+r*3);x.quadraticCurveTo(px,py,px-r*3,py);x.quadraticCurveTo(px,py,px,py-r*3);x.fill()}
   var lastBoom=0,lastAny=0,rockets=[];
   function cx(a,b){var r=document.querySelector('.wrap').getBoundingClientRect();return r.left+r.width*rnd(a,b)}
-  function launch(){var tx=cx(.15,.85),ty=rnd(H*.12,H*.42);rockets.push({x:tx+rnd(-30,30),y:H+10,tx:tx,ty:ty,big:Math.random()<.45})}
+  function launch(){var tx=cx(.15,.85),ty=rnd(H*.12,H*.42);rockets.push({x:tx+rnd(-30,30),y:H+10,tx:tx,ty:ty,big:Math.random()<.2})}
   function frame(t){
     x.clearRect(0,0,W,H);
     var hb=hero.getBoundingClientRect(),eb=endEl.getBoundingClientRect();
@@ -210,9 +210,9 @@ body{font-family:'Noto Serif KR',serif;color:var(--cream);background:var(--navy)
       x.strokeStyle='rgba(255,236,190,.75)';x.lineWidth=.8;
       bubbles=bubbles.filter(function(b){b.y-=b.v;b.w+=.05;b.l-=.004;x.globalAlpha=Math.max(0,b.l)*.8;x.beginPath();x.arc(b.x+Math.sin(b.w)*1.5,b.y,b.r,0,6.28);x.stroke();return b.l>0&&b.y>hb.top+H*.45})}
     // 끝 화면 불꽃
-    if(eb.top<H&&eb.bottom>0&&t-lastBoom>520){lastBoom=t;boom(cx(.12,.88),eb.top+rnd(40,260),Math.random()<.35)}
+    if(eb.top<H&&eb.bottom>0&&t-lastBoom>1800){lastBoom=t;boom(cx(.12,.88),eb.top+rnd(40,260),Math.random()<.2)}
     // 화면 어디서든 가끔 폭죽
-    if(t-lastAny>1500){lastAny=t;launch();if(Math.random()<.4)setTimeout(launch,250)}
+    if(t-lastAny>4500){lastAny=t;launch()}
     x.globalCompositeOperation='lighter';
     rockets=rockets.filter(function(r){var dy=r.ty-r.y;r.y+=dy*.06-2.2;r.x+=(r.tx-r.x)*.06;
       x.globalAlpha=.9;x.fillStyle='#fff1c8';x.beginPath();x.arc(r.x,r.y,2.2,0,6.28);x.fill();
@@ -223,7 +223,7 @@ body{font-family:'Noto Serif KR',serif;color:var(--cream);background:var(--navy)
     parts=parts.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.035;p.l-=p.d;x.fillStyle=p.h;x.globalAlpha=Math.max(0,p.l);x.beginPath();x.arc(p.x,p.y,p.r,0,6.28);x.fill();return p.l>0});
     x.globalAlpha=1;x.globalCompositeOperation='source-over';
     requestAnimationFrame(frame)}
-  if(true){requestAnimationFrame(frame);[[.25,.18,600],[.75,.14,950],[.5,.08,1300],[.3,.3,1750],[.7,.28,2100]].forEach(function(a){setTimeout(function(){var r=document.querySelector('.wrap').getBoundingClientRect();boom(r.left+r.width*a[0],H*a[1],true)},a[2])})}
+  if(true){requestAnimationFrame(frame);[[.3,.18,700],[.7,.14,1300]].forEach(function(a){setTimeout(function(){var r=document.querySelector('.wrap').getBoundingClientRect();boom(r.left+r.width*a[0],H*a[1],true)},a[2])})}
   // 터치하면 금빛 불꽃
   var tap=document.getElementById('tap'),tapped=false;
   addEventListener('pointerdown',function(e){boom(e.clientX,e.clientY,false);if(!tapped){tapped=true;tap.classList.remove('on')}},{passive:true});
